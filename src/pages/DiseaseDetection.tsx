@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { ScanLeaf, Upload, Image as ImageIcon, X, ShieldCheck, AlertTriangle, Stethoscope } from 'lucide-react';
+import { ScanSearch, Upload, Image as ImageIcon, X, ShieldCheck, AlertTriangle, Stethoscope } from 'lucide-react';
 import { PageHeader, Notice } from '../components/ui';
 
 interface DemoFinding {
@@ -96,7 +96,7 @@ export default function DiseaseDetection() {
       <PageHeader
         title="AI Plant Disease Detection"
         subtitle="Upload a plant or leaf photo for analysis"
-        icon={ScanLeaf}
+        icon={ScanSearch}
       />
 
       <Notice kind="warning">
@@ -170,7 +170,7 @@ export default function DiseaseDetection() {
           {!analyzed || !analysis ? (
             <div className="grid h-72 place-items-center text-center text-slate-400">
               <div>
-                <ScanLeaf size={36} className="mx-auto text-slate-300 dark:text-slate-600" />
+                <ScanSearch size={36} className="mx-auto text-slate-300 dark:text-slate-600" />
                 <p className="mt-3 text-sm">Upload a photo and press "Analyze Image" to see the demo result here.</p>
               </div>
             </div>

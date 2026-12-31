@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Sprout } from 'lucide-react';
 
 export function PageHeader({
   title,

@@ -54,6 +54,7 @@ export async function seedDemoData(): Promise<string | null> {
     {
       farm_id: main.id,
       name: 'Mustard',
+      variety: null,
       area_acres: 4,
       sowing_date: iso(3, 5),
       expected_harvest_date: iso(0, 20),
@@ -71,6 +72,7 @@ export async function seedDemoData(): Promise<string | null> {
     {
       farm_id: orchard.id,
       name: 'Onion',
+      variety: null,
       area_acres: 2,
       sowing_date: iso(4, 25),
       expected_harvest_date: iso(0, 10),

@@ -13,9 +13,7 @@ import {
 import {
   Bar,
   BarChart,
-  CartesianGrid,
   Cell,
-  Legend,
   Pie,
   PieChart,
   ResponsiveContainer,
@@ -120,7 +118,7 @@ export default function Dashboard({ onNavigate }: { onNavigate: (p: Page) => voi
       <PageHeader
         title="Smart Farm Dashboard"
         subtitle="Your farm at a glance"
-        icon={LayoutDashboardOrTractor}
+        icon={Tractor}
       />
 
       {error && <Notice kind="error">{error}</Notice>}
@@ -354,10 +352,6 @@ export default function Dashboard({ onNavigate }: { onNavigate: (p: Page) => voi
       )}
     </div>
   );
-}
-
-function LayoutDashboardOrTractor(props: { size?: number }) {
-  return <Tractor {...props} />;
 }
 
 function StatCard({

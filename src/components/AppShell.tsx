@@ -3,7 +3,7 @@ import {
   Sprout,
   LayoutDashboard,
   FlaskConical,
-  ScanLeaf,
+  ScanSearch,
   Droplets,
   CloudSun,
   TrendingUp,
@@ -53,7 +53,7 @@ const NAV: {
 }[] = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, group: 'Overview' },
   { id: 'crop', label: 'Crop Recommendation', icon: FlaskConical, group: 'AI Tools' },
-  { id: 'disease', label: 'Disease Detection', icon: ScanLeaf, group: 'AI Tools' },
+  { id: 'disease', label: 'Disease Detection', icon: ScanSearch, group: 'AI Tools' },
   { id: 'irrigation', label: 'Smart Irrigation', icon: Droplets, group: 'AI Tools' },
   { id: 'weather', label: 'Weather Advisory', icon: CloudSun, group: 'AI Tools' },
   { id: 'yield', label: 'Yield Prediction', icon: TrendingUp, group: 'AI Tools' },
