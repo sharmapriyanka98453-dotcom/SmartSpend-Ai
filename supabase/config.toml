@@ -1,0 +1,4 @@
+project_id = "agrismart-ai"
+
+[functions.agriweather]
+verify_jwt = false

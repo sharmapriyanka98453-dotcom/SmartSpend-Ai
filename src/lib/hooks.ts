@@ -1,30 +1,61 @@
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from './supabase';
-import type { Budget, NewTransaction, Transaction } from './types';
 
-function message(err: unknown): string {
-  if (err instanceof Error) return err.message;
-  return 'Something went wrong. Please try again.';
+export interface Farm {
+  id: string;
+  name: string;
+  location: string;
+  area_acres: number;
+  soil_type: string;
+  notes: string | null;
+  created_at: string;
 }
 
-export function useTransactions() {
-  const [transactions, setTransactions] = useState<Transaction[]>([]);
+export interface Crop {
+  id: string;
+  farm_id: string;
+  name: string;
+  variety: string | null;
+  area_acres: number;
+  sowing_date: string | null;
+  expected_harvest_date: string | null;
+  status: 'Growing' | 'Ready' | 'Harvested';
+  created_at: string;
+}
+
+export interface Activity {
+  id: string;
+  farm_id: string | null;
+  type: string;
+  title: string;
+  notes: string | null;
+  activity_date: string;
+  created_at: string;
+}
+
+function msg(err: unknown): string {
+  return err instanceof Error ? err.message : 'Something went wrong. Please try again.';
+}
+
+/* ---------- farms ---------- */
+
+export function useFarms() {
+  const [farms, setFarms] = useState<Farm[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
-    setError(null);
     const { data, error: err } = await supabase
-      .from('transactions')
+      .from('farms')
       .select('*')
-      .order('date', { ascending: false })
       .order('created_at', { ascending: false });
     if (err) {
       setError(err.message);
-      setTransactions([]);
+      setFarms([]);
     } else {
-      setTransactions((data ?? []) as Transaction[]);
+      setFarms((data ?? []) as Farm[]);
+      setError(null);
     }
     setLoading(false);
   }, []);
@@ -33,88 +64,58 @@ export function useTransactions() {
     load();
   }, [load]);
 
-  const addTransaction = useCallback(
-    async (t: NewTransaction): Promise<string | null> => {
-      const { error: err } = await supabase.from('transactions').insert({
-        type: t.type,
-        amount: t.amount,
-        category: t.category,
-        description: t.description || null,
-        date: t.date,
-      });
-      if (err) {
-        return message(err);
-      }
+  const addFarm = useCallback(
+    async (f: Omit<Farm, 'id' | 'created_at'>): Promise<string | null> => {
+      const { error: err } = await supabase.from('farms').insert(f);
+      if (err) return msg(err);
       await load();
       return null;
     },
     [load],
   );
 
-  const updateTransaction = useCallback(
-    async (id: string, t: NewTransaction): Promise<string | null> => {
-      const { error: err } = await supabase
-        .from('transactions')
-        .update({
-          type: t.type,
-          amount: t.amount,
-          category: t.category,
-          description: t.description || null,
-          date: t.date,
-        })
-        .eq('id', id);
-      if (err) {
-        return message(err);
-      }
+  const updateFarm = useCallback(
+    async (id: string, f: Omit<Farm, 'id' | 'created_at'>): Promise<string | null> => {
+      const { error: err } = await supabase.from('farms').update(f).eq('id', id);
+      if (err) return msg(err);
       await load();
       return null;
     },
     [load],
   );
 
-  const deleteTransaction = useCallback(
+  const deleteFarm = useCallback(
     async (id: string): Promise<string | null> => {
-      const { error: err } = await supabase
-        .from('transactions')
-        .delete()
-        .eq('id', id);
-      if (err) {
-        return message(err);
-      }
+      const { error: err } = await supabase.from('farms').delete().eq('id', id);
+      if (err) return msg(err);
       await load();
       return null;
     },
     [load],
   );
 
-  return {
-    transactions,
-    loading,
-    error,
-    reload: load,
-    addTransaction,
-    updateTransaction,
-    deleteTransaction,
-  };
+  return { farms, loading, error, reload: load, addFarm, updateFarm, deleteFarm };
 }
 
-export function useBudgets() {
-  const [budgets, setBudgets] = useState<Budget[]>([]);
+/* ---------- crops ---------- */
+
+export function useCrops() {
+  const [crops, setCrops] = useState<Crop[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
-    setError(null);
     const { data, error: err } = await supabase
-      .from('budgets')
+      .from('crops')
       .select('*')
-      .order('category');
+      .order('created_at', { ascending: false });
     if (err) {
       setError(err.message);
-      setBudgets([]);
+      setCrops([]);
     } else {
-      setBudgets((data ?? []) as Budget[]);
+      setCrops((data ?? []) as Crop[]);
+      setError(null);
     }
     setLoading(false);
   }, []);
@@ -123,37 +124,96 @@ export function useBudgets() {
     load();
   }, [load]);
 
-  const setBudget = useCallback(
-    async (category: string, monthlyLimit: number): Promise<string | null> => {
-      const { error: err } = await supabase
-        .from('budgets')
-        .upsert(
-          { category, monthly_limit: monthlyLimit },
-          { onConflict: 'category' },
-        );
-      if (err) {
-        return message(err);
-      }
+  const addCrop = useCallback(
+    async (c: Omit<Crop, 'id' | 'created_at'>): Promise<string | null> => {
+      const { error: err } = await supabase.from('crops').insert(c);
+      if (err) return msg(err);
       await load();
       return null;
     },
     [load],
   );
 
-  const deleteBudget = useCallback(
-    async (category: string): Promise<string | null> => {
-      const { error: err } = await supabase
-        .from('budgets')
-        .delete()
-        .eq('category', category);
-      if (err) {
-        return message(err);
-      }
+  const updateCrop = useCallback(
+    async (id: string, c: Omit<Crop, 'id' | 'created_at'>): Promise<string | null> => {
+      const { error: err } = await supabase.from('crops').update(c).eq('id', id);
+      if (err) return msg(err);
       await load();
       return null;
     },
     [load],
   );
 
-  return { budgets, loading, error, reload: load, setBudget, deleteBudget };
+  const deleteCrop = useCallback(
+    async (id: string): Promise<string | null> => {
+      const { error: err } = await supabase.from('crops').delete().eq('id', id);
+      if (err) return msg(err);
+      await load();
+      return null;
+    },
+    [load],
+  );
+
+  return { crops, loading, error, reload: load, addCrop, updateCrop, deleteCrop };
+}
+
+/* ---------- activities ---------- */
+
+export function useActivities() {
+  const [activities, setActivities] = useState<Activity[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    const { data, error: err } = await supabase
+      .from('activities')
+      .select('*')
+      .order('activity_date', { ascending: false })
+      .order('created_at', { ascending: false });
+    if (err) {
+      setError(err.message);
+      setActivities([]);
+    } else {
+      setActivities((data ?? []) as Activity[]);
+      setError(null);
+    }
+    setLoading(false);
+  }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const addActivity = useCallback(
+    async (a: Omit<Activity, 'id' | 'created_at'>): Promise<string | null> => {
+      const { error: err } = await supabase.from('activities').insert(a);
+      if (err) return msg(err);
+      await load();
+      return null;
+    },
+    [load],
+  );
+
+  const updateActivity = useCallback(
+    async (id: string, a: Omit<Activity, 'id' | 'created_at'>): Promise<string | null> => {
+      const { error: err } = await supabase.from('activities').update(a).eq('id', id);
+      if (err) return msg(err);
+      await load();
+      return null;
+    },
+    [load],
+  );
+
+  const deleteActivity = useCallback(
+    async (id: string): Promise<string | null> => {
+      const { error: err } = await supabase.from('activities').delete().eq('id', id);
+      if (err) return msg(err);
+      await load();
+      return null;
+    },
+    [load],
+  );
+
+  return { activities, loading, error, reload: load, addActivity, updateActivity, deleteActivity };
 }
